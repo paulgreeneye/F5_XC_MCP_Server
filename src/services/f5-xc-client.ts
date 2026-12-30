@@ -60,7 +60,8 @@ export class F5XcClient {
   }
 
   async request(options: RequestOptions): Promise<unknown> {
-    const dryRun = options.dryRun ?? this.config.dryRun;
+    // Global dry-run only applies to mutating calls; an explicit per-call dryRun always wins
+    const dryRun = options.dryRun ?? (this.config.dryRun && options.method !== "GET");
 
     if (dryRun) {
       const base = this.config.baseUrl || "https://dry-run.local";
